@@ -17,7 +17,7 @@ package {
 }
 
 java_library {
-    name: "com.android.gallery3d.common2",
+    name: "com.android.watchgallery3d.common2",
     srcs: ["src/**/*.java"],
     sdk_version: "16",
 }

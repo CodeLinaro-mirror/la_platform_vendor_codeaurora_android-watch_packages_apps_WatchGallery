@@ -3,14 +3,14 @@ package {
 }
 
 android_app {
-    name: "Gallery2",
+    name: "WatchGallery",
 
     static_libs: [
         "androidx.fragment_fragment",
         "androidx.legacy_legacy-support-core-ui",
         "androidx.core_core",
         "androidx.legacy_legacy-support-v13",
-        "com.android.gallery3d.common2",
+        "com.android.watchgallery3d.common2",
         "xmp_toolkit",
         "mp4parser",
         "androidx-constraintlayout_constraintlayout",
@@ -31,6 +31,7 @@ android_app {
         "Gallery",
         "Gallery3D",
         "GalleryNew3D",
+        "Gallery2",
     ],
 
     use_embedded_native_libs: true,
@@ -40,9 +41,9 @@ android_app {
     target_sdk_version: "33",
 
     jni_libs: [
-        "libjni_eglfence",
-        "libjni_filtershow_filters",
-        "libjni_jpegstream",
+        "libjni_eglfence_watch",
+        "libjni_filtershow_filters_watch",
+        "libjni_jpegstream_watch",
     ],
 
     optimize: {

@@ -3,7 +3,7 @@ package {
 }
 
 cc_defaults {
-    name: "gallery2_jni_defaults",
+    name: "watchgallery_jni_defaults",
     product_specific: true,
 
     cflags: [
@@ -22,8 +22,8 @@ cc_defaults {
 }
 
 cc_library_shared {
-    name: "libjni_eglfence",
-    defaults: ["gallery2_jni_defaults"],
+    name: "libjni_eglfence_watch",
+    defaults: ["watchgallery_jni_defaults"],
 
     cflags: ["-DEGL_EGLEXT_PROTOTYPES"],
     shared_libs: ["libEGL"],
@@ -32,8 +32,8 @@ cc_library_shared {
 
 // Filtershow
 cc_library_shared {
-    name: "libjni_filtershow_filters",
-    defaults: ["gallery2_jni_defaults"],
+    name: "libjni_filtershow_filters_watch",
+    defaults: ["watchgallery_jni_defaults"],
 
     srcs: [
         "filters/gradient.c",
