@@ -17,6 +17,7 @@ android_app {
         "gson",
         "android-support-v7-recyclerview",
         "androidx.recyclerview_recyclerview",
+        "androidx.exifinterface_exifinterface",
     ],
 
     srcs: [
@@ -44,6 +45,7 @@ android_app {
         "libjni_eglfence_watch",
         "libjni_filtershow_filters_watch",
         "libjni_jpegstream_watch",
+        "libjni_c2pautil_watch",
     ],
 
     optimize: {
