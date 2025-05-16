@@ -13,6 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 Remove the dropdown to groupby from actionbar
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 Remove the dropdown to groupby from actionbar
+ */
 
 package com.android.gallery3d.app;
 
@@ -38,6 +45,9 @@ import android.widget.TwoLineListItem;
 
 import com.android.gallery3d.R;
 import com.android.gallery3d.common.ApiHelper;
+//QTI_BEGIN: 2025-07-28 Remove the dropdown to groupby from actionbar for round UI
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 Remove the dropdown to groupby from actionbar for round UI
 
 import java.util.ArrayList;
 
@@ -233,7 +243,12 @@ public class GalleryActionBar implements OnNavigationListener {
     }
 
     public void enableClusterMenu(int action, ClusterRunner runner) {
-        if (mActionBar != null) {
+        if (mActionBar == null) return;
+        //QTI_BEGIN: 2025-07-28 Remove the dropdown to groupby from actionbar for round UI
+        // remove the dropdown (album/people/location/times etc.)
+        if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
+            mActionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_STANDARD);
+        } else {
             // Don't set cluster runner until action bar is ready.
             mClusterRunner = null;
             mActionBar.setListNavigationCallbacks(mAdapter, this);
@@ -241,6 +256,7 @@ public class GalleryActionBar implements OnNavigationListener {
             setSelectedAction(action);
             mClusterRunner = runner;
         }
+        //QTI_END: 2025-07-28 Remove the dropdown to groupby from actionbar for round UI
     }
 
     // The only use case not to hideMenu in this method is to ensure
@@ -263,7 +279,12 @@ public class GalleryActionBar implements OnNavigationListener {
     }
 
     public void enableAlbumModeMenu(int selected, OnAlbumModeSelectedListener listener) {
-        if (mActionBar != null) {
+        //QTI_BEGIN: 2025-07-28 Remove the dropdown to groupby from actionbar for round UI
+        // remove the dropdown (filmstrip/gridview)
+        if (mActionBar == null) return ;
+        if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
+                mActionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_STANDARD);
+        } else {
             if (mAlbumModeAdapter == null) {
                 // Initialize the album mode options if they haven't been already
                 Resources res = mActivity.getResources();
@@ -279,6 +300,7 @@ public class GalleryActionBar implements OnNavigationListener {
             mActionBar.setSelectedNavigationItem(selected);
             mAlbumModeListener = listener;
         }
+        //QTI_END: 2025-07-28 Remove the dropdown to groupby from actionbar for round UI
     }
 
     public void disableAlbumModeMenu(boolean hideMenu) {
@@ -316,13 +338,16 @@ public class GalleryActionBar implements OnNavigationListener {
 
     public void setDisplayOptions(boolean displayHomeAsUp, boolean showTitle) {
         if (mActionBar == null) return;
-        int options = 0;
-        if (displayHomeAsUp) options |= ActionBar.DISPLAY_HOME_AS_UP;
-        if (showTitle) options |= ActionBar.DISPLAY_SHOW_TITLE;
-
-        mActionBar.setDisplayOptions(options,
+        //QTI_BEGIN: 2025-07-28 only set display options for non-round watch screen
+        if ( !SystemFeatures.getInstance().isWatchScreenRound() ) {
+            int options = 0;
+            if (displayHomeAsUp) options |= ActionBar.DISPLAY_HOME_AS_UP;
+            if (showTitle) options |= ActionBar.DISPLAY_SHOW_TITLE;
+            mActionBar.setDisplayOptions(options,
                 ActionBar.DISPLAY_HOME_AS_UP | ActionBar.DISPLAY_SHOW_TITLE);
-        mActionBar.setHomeButtonEnabled(displayHomeAsUp);
+            mActionBar.setHomeButtonEnabled(displayHomeAsUp);
+        }
+        //QTI_END: 2025-07-28 only set display options for non-round watch screen
     }
 
     public void setTitle(String title) {

@@ -13,18 +13,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
+ */
 
 package com.android.gallery3d.app;
 
 import android.content.Context;
 import android.os.Handler;
+//QTI_BEGIN: 2025-07-28 inflate round timebar for round watch screen
+import android.view.LayoutInflater;
+//QTI_END: 2025-07-28 inflate round timebar for round watch screen
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+//QTI_BEGIN: 2025-07-28 inflate round timebar for round watch screen
+import android.view.ViewGroup;
+//QTI_END: 2025-07-28 inflate round timebar for round watch screen
 import android.view.animation.Animation;
 import android.view.animation.Animation.AnimationListener;
 import android.view.animation.AnimationUtils;
 import com.android.gallery3d.R;
+//QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
 
 /**
  * The playback controller for the Movie Player.
@@ -55,10 +71,17 @@ public class MovieControllerOverlay extends CommonControllerOverlay implements
         hide();
     }
 
+    //QTI_BEGIN: 2025-07-28 inflate round timebar for round watch screen
     @Override
     protected void createTimeBar(Context context) {
-        mTimeBar = new TimeBar(context, this);
+        if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
+            LayoutInflater inflater = LayoutInflater.from(context);
+            mTimeBarRound = (TimeBarRound) inflater.inflate(R.layout.timebar_round, null, false);
+        } else {
+            mTimeBar = new TimeBar(context, this);
+        }
     }
+    //QTI_END: 2025-07-28 inflate round timebar for round watch screen
 
     @Override
     public void hide() {
@@ -91,7 +114,13 @@ public class MovieControllerOverlay extends CommonControllerOverlay implements
 
     private void startHiding() {
         startHideAnimation(mBackground);
-        startHideAnimation(mTimeBar);
+        //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+        if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
+            startHideAnimation(mTimeBarRound);
+        } else {
+            startHideAnimation(mTimeBar);
+        }
+        //QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
         startHideAnimation(mPlayPauseReplayView);
     }
 
@@ -104,7 +133,13 @@ public class MovieControllerOverlay extends CommonControllerOverlay implements
     private void cancelHiding() {
         handler.removeCallbacks(startHidingRunnable);
         mBackground.setAnimation(null);
-        mTimeBar.setAnimation(null);
+        //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+        if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
+            mTimeBarRound.setAnimation(null);
+        } else {
+            mTimeBar.setAnimation(null);
+        }
+        //QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
         mPlayPauseReplayView.setAnimation(null);
     }
 

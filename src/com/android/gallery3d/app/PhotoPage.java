@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 /*
- * Changes from Qualcomm Innovation Center, Inc. are provided under the following license:
- * Copyright (c) 2024-2025 Qualcomm Innovation Center, Inc. All rights reserved.
+ * QTI_BEGIN: 2025-07-28 disable slide show for round watch
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 disable slide show for round watch
  */
 
 package com.android.gallery3d.app;
@@ -63,6 +65,9 @@ import com.android.gallery3d.data.SnailSource;
 import com.android.gallery3d.filtershow.FilterShowActivity;
 import com.android.gallery3d.filtershow.crop.CropActivity;
 import com.android.gallery3d.picasasource.PicasaSource;
+//QTI_BEGIN: 2025-07-28 disable slide show for round watch
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 disable slide show for round watch
 import com.android.gallery3d.ui.DetailsHelper;
 import com.android.gallery3d.ui.DetailsHelper.CloseListener;
 import com.android.gallery3d.ui.DetailsHelper.DetailsSource;
@@ -775,13 +780,19 @@ public abstract class PhotoPage extends ActivityState implements
     }
 
     private boolean canDoSlideShow() {
-        if (mMediaSet == null || mCurrentPhoto == null) {
+        //QTI_BEGIN: 2025-07-28 disable slide show for round watch
+        if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
             return false;
+        } else {
+            if (mMediaSet == null || mCurrentPhoto == null) {
+                return false;
+            }
+            if (mCurrentPhoto.getMediaType() != MediaObject.MEDIA_TYPE_IMAGE) {
+                return false;
+            }
+            return true;
         }
-        if (mCurrentPhoto.getMediaType() != MediaObject.MEDIA_TYPE_IMAGE) {
-            return false;
-        }
-        return true;
+        //QTI_END: 2025-07-28 disable slide show for round watch
     }
 
     //////////////////////////////////////////////////////////////////////////
@@ -1498,7 +1509,11 @@ public abstract class PhotoPage extends ActivityState implements
         } else if ((mCurrentPhoto.getSupportedOperations() & MediaObject.SUPPORT_SHARE) != 0) {
             MenuItem item = menu.findItem(R.id.action_share);
             if (item != null) {
-                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+                //QTI_BEGIN: 2025-07-28 Keep share action inside overflow menu
+                if ( !SystemFeatures.getInstance().isWatchScreenRound() ) {
+                    item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+                }
+                //QTI_END: 2025-07-28 Keep share action inside overflow menu
                 item.setTitle(mActivity.getResources().getString(R.string.share));
             }
         }

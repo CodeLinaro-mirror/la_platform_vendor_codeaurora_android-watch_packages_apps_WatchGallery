@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+​​​​     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+​​​​     SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
+
+<!-- Custom TimeBarRound view for displaying a circular progress bar -->
+<com.android.gallery3d.app.TimeBarRound
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/progress_bar"
+    app:textMarginX ="@dimen/timebar_round_textMarginX"
+    app:textMarginY ="@dimen/timebar_round_textMarginY"
+    app:startAngle="30"
+    app:textSize="@dimen/timebar_round_textSize"
+    app:textColor="@android:color/darker_gray"
+    app:progressColor="@android:color/holo_blue_light"
+    app:trackColor="@android:color/white"/>

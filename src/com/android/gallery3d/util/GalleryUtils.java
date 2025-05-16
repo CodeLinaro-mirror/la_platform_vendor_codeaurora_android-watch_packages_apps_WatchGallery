@@ -13,6 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 remove edit button for round watch
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 remove edit button for round watch
+ */
 
 package com.android.gallery3d.util;
 
@@ -42,6 +49,9 @@ import com.android.gallery3d.app.PackagesMonitor;
 import com.android.gallery3d.common.ApiHelper;
 import com.android.gallery3d.data.DataManager;
 import com.android.gallery3d.data.MediaItem;
+//QTI_BEGIN: 2025-07-28 remove edit button for round watch
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 remove edit button for round watch
 import com.android.gallery3d.ui.TiledScreenNail;
 import com.android.gallery3d.util.IntentHelper;
 import com.android.gallery3d.util.ThreadPool.CancelListener;
@@ -82,6 +92,11 @@ public class GalleryUtils {
                 context.getSystemService(Context.WINDOW_SERVICE);
         wm.getDefaultDisplay().getMetrics(metrics);
         sPixelDensity = metrics.density;
+
+        //QTI_BEGIN: 2025-07-28 initialize System features to detect round UI
+        SystemFeatures.getInstance().init(context);
+        //QTI_END: 2025-07-28 initialize System features to detect round UI
+
         Resources r = context.getResources();
         TiledScreenNail.setPlaceholderColor(r.getColor(
                 R.color.bitmap_screennail_placeholder));
@@ -201,6 +216,11 @@ public class GalleryUtils {
     }
 
     public static boolean isEditorAvailable(Context context, String mimeType) {
+        //QTI_BEGIN: 2025-07-28 remove edit button for round watch
+        if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
+            return false;
+        }
+        //QTI_END: 2025-07-28 remove edit button for round watch
         int version = PackagesMonitor.getPackagesVersion(context);
 
         String updateKey = PREFIX_PHOTO_EDITOR_UPDATE + mimeType;

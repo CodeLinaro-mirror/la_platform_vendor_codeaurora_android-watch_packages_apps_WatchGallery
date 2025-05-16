@@ -13,6 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
+ */
 
 package com.android.gallery3d.app;
 
@@ -33,6 +40,9 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.android.gallery3d.R;
+//QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
 
 /**
  * The common playback controller for the Movie Player or Video Trimming.
@@ -51,12 +61,18 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
     }
 
     private static final float ERROR_MESSAGE_RELATIVE_PADDING = 1.0f / 6;
+    //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+    protected final boolean mIsWatchScreenRound = SystemFeatures.getInstance().isWatchScreenRound();
+    //QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
 
     protected Listener mListener;
 
     protected final View mBackground;
     protected TimeBar mTimeBar;
 
+    //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+    protected TimeBarRound mTimeBarRound;
+    //QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
     protected View mMainView;
     protected final LinearLayout mLoadingView;
     protected final TextView mErrorView;
@@ -66,8 +82,14 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
 
     protected boolean mCanReplay = true;
 
+    //QTI_BEGIN: 2025-07-28 set seekable only if the screen is not round.
+    //seeking is not available on round screen.
     public void setSeekable(boolean canSeek) {
-        mTimeBar.setSeekable(canSeek);
+        if ( !mIsWatchScreenRound ) {
+            mTimeBar.setSeekable(canSeek);
+        }
+    //QTI_END: 2025-07-28 seeking is not available on round screen.
+    //set seekable only if the screen is not round.
     }
 
     public CommonControllerOverlay(Context context) {
@@ -87,9 +109,17 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
         // Depending on the usage, the timeBar can show a single scrubber, or
         // multiple ones for trimming.
         createTimeBar(context);
-        addView(mTimeBar, wrapContent);
-        mTimeBar.setContentDescription(
+        //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+        if ( mIsWatchScreenRound ) {
+            addView(mTimeBarRound, matchParent);
+            mTimeBarRound.setContentDescription(
                 context.getResources().getString(R.string.accessibility_time_bar));
+        } else {
+            addView(mTimeBar, wrapContent);
+            mTimeBar.setContentDescription(
+                context.getResources().getString(R.string.accessibility_time_bar));
+        }
+        //QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
         mLoadingView = new LinearLayout(context);
         mLoadingView.setOrientation(LinearLayout.VERTICAL);
         mLoadingView.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -184,14 +214,29 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
     @Override
     public void setTimes(int currentTime, int totalTime,
             int trimStartTime, int trimEndTime) {
-        mTimeBar.setTime(currentTime, totalTime, trimStartTime, trimEndTime);
+        //QTI_BEGIN: 2025-07-28 removed trimming from progress bar
+        //since round watch does not support trimming.
+        if ( mIsWatchScreenRound ) {
+            mTimeBarRound.setDuration(totalTime);
+            mTimeBarRound.setElapsedTime(currentTime);
+        } else {
+            mTimeBar.setTime(currentTime, totalTime, trimStartTime, trimEndTime);
+        }
+        //QTI_END: 2025-07-28 removed trimming from progress bar
+        //since round watch does not support trimming.
     }
 
     public void hide() {
         mPlayPauseReplayView.setVisibility(View.INVISIBLE);
         mLoadingView.setVisibility(View.INVISIBLE);
         mBackground.setVisibility(View.INVISIBLE);
-        mTimeBar.setVisibility(View.INVISIBLE);
+        //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+        if ( mIsWatchScreenRound ) {
+            mTimeBarRound.setVisibility(View.INVISIBLE);
+        } else {
+            mTimeBar.setVisibility(View.INVISIBLE);
+        }
+        //QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
         setVisibility(View.INVISIBLE);
         setFocusable(true);
         requestFocus();
@@ -279,8 +324,15 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
         // component.
         // But extend the background to the width of the screen, since we don't
         // care if it will be covered by a system component and it looks better.
-        mBackground.layout(0, y - mTimeBar.getBarHeight(), w, y);
-        mTimeBar.layout(pl, y - mTimeBar.getPreferredHeight(), w - pr, y);
+
+        //QTI_BEGIN: 2025-07-28 background and padding are not needed in round time bar
+        if ( mIsWatchScreenRound ) {
+            mTimeBarRound.layout(0, 0, w, h);
+        } else {
+            mBackground.layout(0, y - mTimeBar.getBarHeight(), w, y);
+            mTimeBar.layout(pl, y - mTimeBar.getPreferredHeight(), w - pr, y);
+        }
+        //QTI_END: 2025-07-28 background and padding are not needed in round time bar
 
         // Put the play/pause/next/ previous button in the center of the screen
         layoutCenteredView(mPlayPauseReplayView, 0, 0, w, h);
@@ -306,7 +358,13 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
 
     protected void updateViews() {
         mBackground.setVisibility(View.VISIBLE);
-        mTimeBar.setVisibility(View.VISIBLE);
+        //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
+        if ( mIsWatchScreenRound ) {
+            mTimeBarRound.setVisibility(View.VISIBLE);
+        } else {
+            mTimeBar.setVisibility(View.VISIBLE);
+        }
+        //QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
         Resources resources = getContext().getResources();
         int imageResource = R.drawable.ic_vidcontrol_reload;
         String contentDescription = resources.getString(R.string.accessibility_reload_video);

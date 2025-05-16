@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- QTI_BEGIN: 2025-07-28 keep menu items inside overflow menu and
+remove settings from menu-->
+<!--
+​​​​     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+​​​​     SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
+<!-- QTI_END: 2025-07-28 keep menu items inside overflow menu and
+remove settings from menu-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android" >
+<!-- QTI_BEGIN: 2025-07-28 keep menu items inside overflow menu -->
+    <item
+        android:id="@+id/menu_camera"
+        android:icon="@android:drawable/ic_menu_camera"
+        android:showAsAction="never"
+        android:title="@string/menu_camera"/>
+<!-- QTI_END: 2025-07-28 keep menu items inside overflow menu -->
+<!-- QTI_BEGIN: 2025-07-28 keep menu items inside overflow menu -->
+    <item
+        android:id="@+id/menu_search"
+        android:icon="@android:drawable/ic_menu_search"
+        android:showAsAction="never"
+        android:title="@string/menu_search"/>
+<!-- QTI_END: 2025-07-28 keep menu items inside overflow menu -->
+<!-- QTI_BEGIN: 2025-07-28 remove settings from menu -->
+    <item
+        android:id="@+id/menu_settings"
+        android:icon="@android:drawable/ic_menu_preferences"
+        android:showAsAction="never"
+        android:visible="false"
+        android:title="@string/settings"/>
+<!-- QTI_END: 2025-07-28 remove settings from menu -->
+<!-- QTI_BEGIN: 2025-07-28 keep menu items inside overflow menu -->
+    <item
+        android:id="@+id/menu_help"
+        android:icon="@android:drawable/ic_menu_help"
+        android:showAsAction="never"
+        android:title="@string/help"/>
+<!-- QTI_END: 2025-07-28 keep menu items inside overflow menu -->
+</menu>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- QTI_BEGIN: 2025-07-28 keep menu items inside overflow menu-->
+<!--
+​​​​     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+​​​​     SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
+<!-- QTI_END: 2025-07-28 keep menu items inside overflow menu-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android" >
+<!-- QTI_BEGIN: 2025-07-28 keep menu items inside overflow menu-->
+    <item android:id="@+id/menu_edit"
+            android:title="@string/edit"
+            android:visible="false"
+            android:showAsAction="never" />
+<!-- QTI_END: 2025-07-28 keep menu items inside overflow menu-->
+<!-- QTI_BEGIN: 2025-07-28 keep menu items inside overflow menu-->
+    <item android:id="@+id/menu_delete"
+            android:icon="@android:drawable/ic_menu_delete"
+            android:title="@string/delete"
+            android:visible="false"
+            android:showAsAction="never" />
+<!-- QTI_END: 2025-07-28 keep menu items inside overflow menu-->
+<!-- QTI_BEGIN: 2025-07-28 keep menu items inside overflow menu-->
+    <item android:id="@+id/menu_share"
+            android:title="@string/share"
+            android:showAsAction="never"
+            android:visible="false"
+            android:actionProviderClass="android.widget.ShareActionProvider" />
+<!-- QTI_END: 2025-07-28 keep menu items inside overflow menu-->
+    <item android:id="@+id/menu_crop"
+            android:title="@string/crop_action"
+            android:visible="false"
+            android:showAsAction="never" />
+    <item android:id="@+id/menu_trim"
+            android:title="@string/trim_action"
+            android:visible="false"
+            android:showAsAction="never" />
+    <item android:id="@+id/menu_mute"
+            android:title="@string/mute_action"
+            android:visible="false"
+            android:showAsAction="never" />
+</menu>

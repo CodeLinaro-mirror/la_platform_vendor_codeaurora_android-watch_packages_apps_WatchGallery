@@ -13,6 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 disable scaling on pinch in and out for watch
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 disable scaling on pinch in and out for watch
+ */
 
 package com.android.gallery3d.ui;
 
@@ -41,7 +48,10 @@ public class GestureRecognizer {
     }
 
     private final GestureDetector mGestureDetector;
-    private final ScaleGestureDetector mScaleDetector;
+    //QTI_BEGIN: 2025-07-28 disable scaling on pinch in and out for watch
+    // private final ScaleGestureDetector mScaleDetector;
+    //QTI_END: 2025-07-28 disable scaling on pinch in and out for watch
+
     private final DownUpDetector mDownUpDetector;
     private final Listener mListener;
 
@@ -49,14 +59,18 @@ public class GestureRecognizer {
         mListener = listener;
         mGestureDetector = new GestureDetector(context, new MyGestureListener(),
                 null, true /* ignoreMultitouch */);
-        mScaleDetector = new ScaleGestureDetector(
-                context, new MyScaleListener());
+        //QTI_BEGIN: 2025-07-28 disable scaling on pinch in and out for watch
+        // mScaleDetector = new ScaleGestureDetector(
+        //         context, new MyScaleListener());
+        //QTI_END: 2025-07-28 disable scaling on pinch in and out for watch
         mDownUpDetector = new DownUpDetector(new MyDownUpListener());
     }
 
     public void onTouchEvent(MotionEvent event) {
         mGestureDetector.onTouchEvent(event);
-        mScaleDetector.onTouchEvent(event);
+        //QTI_BEGIN: 2025-07-28 disable scaling on pinch in and out for watch
+        // mScaleDetector.onTouchEvent(event);
+        //QTI_END: 2025-07-28 disable scaling on pinch in and out for watch
         mDownUpDetector.onTouchEvent(event);
     }
 
@@ -68,7 +82,9 @@ public class GestureRecognizer {
         long now = SystemClock.uptimeMillis();
         MotionEvent cancelEvent = MotionEvent.obtain(
                 now, now, MotionEvent.ACTION_CANCEL, 0, 0, 0);
-        mScaleDetector.onTouchEvent(cancelEvent);
+        //QTI_BEGIN: 2025-07-28 disable scaling on pinch in and out for watch
+        // mScaleDetector.onTouchEvent(cancelEvent);
+        //QTI_END: 2025-07-28 disable scaling on pinch in and out for watch
         cancelEvent.recycle();
     }
 

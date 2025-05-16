@@ -13,6 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 Show app name as title on main page for round watch
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 Show app name as title on main page for round watch
+ */
 
 package com.android.gallery3d.app;
 
@@ -45,6 +52,9 @@ import com.android.gallery3d.glrenderer.FadeTexture;
 import com.android.gallery3d.glrenderer.GLCanvas;
 import com.android.gallery3d.picasasource.PicasaSource;
 import com.android.gallery3d.settings.GallerySettings;
+//QTI_BEGIN: 2025-07-28 Show app name as title on main page for round watch
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 Show app name as title on main page for round watch
 import com.android.gallery3d.ui.ActionModeHandler;
 import com.android.gallery3d.ui.ActionModeHandler.ActionModeListener;
 import com.android.gallery3d.ui.AlbumSetSlotRenderer;
@@ -560,8 +570,15 @@ public class AlbumSetPage extends ActivityState implements
             helpItem.setVisible(helpIntent != null);
             if (helpIntent != null) helpItem.setIntent(helpIntent);
 
-            mActionBar.setTitle(mTitle);
-            mActionBar.setSubtitle(mSubtitle);
+            //QTI_BEGIN: 2025-07-28 Show app name as title on main page for round watch
+            if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
+                mActionBar.setTitle(R.string.app_name);
+            } else {
+                mActionBar.setTitle(mTitle);
+                mActionBar.setSubtitle(mSubtitle);
+            }
+            //QTI_END: 2025-07-28 Show app name as title on main page for round watch
+
             if (mShowClusterMenu != wasShowingClusterMenu) {
                 if (mShowClusterMenu) {
                     mActionBar.enableClusterMenu(mSelectedAction, this);

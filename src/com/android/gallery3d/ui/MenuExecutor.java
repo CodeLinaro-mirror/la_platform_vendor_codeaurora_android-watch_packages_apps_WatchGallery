@@ -13,6 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 remove edit options from menu for round watch
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 remove edit options from menu for round watch
+ */
 
 package com.android.gallery3d.ui;
 
@@ -38,6 +45,9 @@ import com.android.gallery3d.data.MediaItem;
 import com.android.gallery3d.data.MediaObject;
 import com.android.gallery3d.data.Path;
 import com.android.gallery3d.filtershow.crop.CropActivity;
+//QTI_BEGIN: 2025-07-28 remove edit options from menu for round watch
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 remove edit options from menu for round watch
 import com.android.gallery3d.util.Future;
 import com.android.gallery3d.util.GalleryUtils;
 import com.android.gallery3d.util.ThreadPool.Job;
@@ -179,29 +189,39 @@ public class MenuExecutor {
         boolean supportPrint = (supported & MediaObject.SUPPORT_PRINT) != 0;
         supportPrint &= PrintHelper.systemSupportsPrint();
 
+        //QTI_BEGIN: 2025-07-28 remove edit options from menu for round watch
         setMenuItemVisible(menu, R.id.action_delete, supportDelete);
-        setMenuItemVisible(menu, R.id.action_rotate_ccw, supportRotate);
-        setMenuItemVisible(menu, R.id.action_rotate_cw, supportRotate);
-        setMenuItemVisible(menu, R.id.action_crop, supportCrop);
-        setMenuItemVisible(menu, R.id.action_trim, supportTrim);
-        setMenuItemVisible(menu, R.id.action_mute, supportMute);
         // Hide panorama until call to updateMenuForPanorama corrects it
         setMenuItemVisible(menu, R.id.action_share_panorama, false);
         setMenuItemVisible(menu, R.id.action_share, supportShare);
         setMenuItemVisible(menu, R.id.action_show_on_map, supportShowOnMap);
-        setMenuItemVisible(menu, R.id.action_edit, supportEdit);
         // setMenuItemVisible(menu, R.id.action_simple_edit, supportEdit);
         setMenuItemVisible(menu, R.id.action_details, supportInfo);
-        setMenuItemVisible(menu, R.id.print, supportPrint);
+
+        if ( !SystemFeatures.getInstance().isWatchScreenRound() ) {
+            setMenuItemVisible(menu, R.id.action_edit, supportEdit);
+            setMenuItemVisible(menu, R.id.action_rotate_ccw, supportRotate);
+            setMenuItemVisible(menu, R.id.action_rotate_cw, supportRotate);
+            setMenuItemVisible(menu, R.id.action_crop, supportCrop);
+            setMenuItemVisible(menu, R.id.action_trim, supportTrim);
+            setMenuItemVisible(menu, R.id.action_mute, supportMute);
+            setMenuItemVisible(menu, R.id.print, supportPrint);
+        }
+        //QTI_END: 2025-07-28 remove edit options from menu for round watch
     }
 
     public static void updateMenuForPanorama(Menu menu, boolean shareAsPanorama360,
             boolean disablePanorama360Options) {
-        setMenuItemVisible(menu, R.id.action_share_panorama, shareAsPanorama360);
-        if (disablePanorama360Options) {
-            setMenuItemVisible(menu, R.id.action_rotate_ccw, false);
-            setMenuItemVisible(menu, R.id.action_rotate_cw, false);
+        //QTI_BEGIN: 2025-07-28 remove edit options from menu for round watch
+        // remove edit options from menu for round watch
+        if ( !SystemFeatures.getInstance().isWatchScreenRound() ) {
+            setMenuItemVisible(menu, R.id.action_share_panorama, shareAsPanorama360);
+            if (disablePanorama360Options) {
+                setMenuItemVisible(menu, R.id.action_rotate_ccw, false);
+                setMenuItemVisible(menu, R.id.action_rotate_cw, false);
+            }
         }
+        //QTI_BEGIN: 2025-07-28 remove edit options from menu for round watch
     }
 
     private static void setMenuItemVisible(Menu menu, int itemId, boolean visible) {

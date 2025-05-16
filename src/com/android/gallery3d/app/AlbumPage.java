@@ -13,6 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 Remove group by action from menu for round watch
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 Remove group by action from menu for round watch
+ */
 
 package com.android.gallery3d.app;
 
@@ -43,6 +50,9 @@ import com.android.gallery3d.filtershow.crop.CropActivity;
 import com.android.gallery3d.filtershow.crop.CropExtras;
 import com.android.gallery3d.glrenderer.FadeTexture;
 import com.android.gallery3d.glrenderer.GLCanvas;
+//QTI_BEGIN: 2025-07-28 Remove group by action from menu for round watch
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 Remove group by action from menu for round watch
 import com.android.gallery3d.ui.ActionModeHandler;
 import com.android.gallery3d.ui.ActionModeHandler.ActionModeListener;
 import com.android.gallery3d.ui.AlbumSlotRenderer;
@@ -553,7 +563,13 @@ public class AlbumPage extends ActivityState implements GalleryActionBar.Cluster
 
             FilterUtils.setupMenuItems(actionBar, mMediaSetPath, true);
 
-            menu.findItem(R.id.action_group_by).setVisible(mShowClusterMenu);
+            //QTI_BEGIN: 2025-07-28 Remove group by action from menu for round watch
+            if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
+                menu.findItem(R.id.action_group_by).setVisible(false);
+            } else {
+                menu.findItem(R.id.action_group_by).setVisible(mShowClusterMenu);
+            }
+            //QTI_END: 2025-07-28 Remove group by action from menu for round watch
             menu.findItem(R.id.action_camera).setVisible(
                     MediaSetUtils.isCameraSource(mMediaSetPath)
                     && GalleryUtils.isCameraAvailable(mActivity));

@@ -13,6 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 remove edit options for round watch
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 remove edit options for round watch
+ */
 
 package com.android.photos;
 
@@ -36,6 +43,9 @@ import com.android.gallery3d.app.TrimVideo;
 import com.android.gallery3d.data.MediaObject;
 import com.android.gallery3d.filtershow.FilterShowActivity;
 import com.android.gallery3d.filtershow.crop.CropActivity;
+//QTI_BEGIN: 2025-07-28 remove edit options for round watch
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 remove edit options for round watch
 import com.android.gallery3d.util.GalleryUtils;
 
 import java.util.ArrayList;
@@ -138,12 +148,17 @@ public class MultiChoiceManager implements MultiChoiceModeListener,
         MenuItem trimItem = menu.findItem(R.id.menu_trim);
         MenuItem muteItem = menu.findItem(R.id.menu_mute);
 
-        editItem.setVisible((supportedOperations & MediaObject.SUPPORT_EDIT) > 0);
         deleteItem.setVisible((supportedOperations & MediaObject.SUPPORT_DELETE) > 0);
         shareItem.setVisible((supportedOperations & MediaObject.SUPPORT_SHARE) > 0);
-        cropItem.setVisible((supportedOperations & MediaObject.SUPPORT_CROP) > 0);
-        trimItem.setVisible((supportedOperations & MediaObject.SUPPORT_TRIM) > 0);
-        muteItem.setVisible((supportedOperations & MediaObject.SUPPORT_MUTE) > 0);
+
+        //QTI_BEGIN: 2025-07-28 remove edit options for round watch
+        if ( !SystemFeatures.getInstance().isWatchScreenRound() ) {
+            cropItem.setVisible((supportedOperations & MediaObject.SUPPORT_CROP) > 0);
+            editItem.setVisible((supportedOperations & MediaObject.SUPPORT_EDIT) > 0);
+            trimItem.setVisible((supportedOperations & MediaObject.SUPPORT_TRIM) > 0);
+            muteItem.setVisible((supportedOperations & MediaObject.SUPPORT_MUTE) > 0);
+        }
+        //QTI_END: 2025-07-28 remove edit options for round watch
     }
 
     @Override

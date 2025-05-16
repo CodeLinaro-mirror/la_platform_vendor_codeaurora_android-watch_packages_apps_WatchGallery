@@ -13,6 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 Make video player seekbar non-interactive for round watch
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * //QTI_END: 2025-07-28 Make video player seekbar non-interactive for round watch
+ */
 
 package com.android.gallery3d.app;
 
@@ -42,6 +49,9 @@ import android.widget.VideoView;
 import com.android.gallery3d.R;
 import com.android.gallery3d.common.ApiHelper;
 import com.android.gallery3d.common.BlobCache;
+//QTI_BEGIN: 2025-07-28 Make video player seekbar non-interactive for round watch
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 Make video player seekbar non-interactive for round watch
 import com.android.gallery3d.util.CacheManager;
 import com.android.gallery3d.util.GalleryUtils;
 
@@ -154,11 +164,19 @@ public class MoviePlayer implements
         mVideoView.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override
             public void onPrepared(MediaPlayer player) {
-                if (!mVideoView.canSeekForward() || !mVideoView.canSeekBackward()) {
+                //QTI_BEGIN: 2025-07-28 make video player seekbar
+                //non-interactive for round watch
+                if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
                     mController.setSeekable(false);
                 } else {
-                    mController.setSeekable(true);
+                    if (!mVideoView.canSeekForward() || !mVideoView.canSeekBackward()) {
+                        mController.setSeekable(false);
+                    } else {
+                        mController.setSeekable(true);
+                    }
                 }
+                //QTI_END: 2025-07-28 make video player seekbar
+                //non-interactive for round watch
                 setProgress();
             }
         });
@@ -322,17 +340,27 @@ public class MoviePlayer implements
         // For streams that we expect to be slow to start up, show a
         // progress spinner until playback starts.
         String scheme = mUri.getScheme();
-        if ("http".equalsIgnoreCase(scheme) || "rtsp".equalsIgnoreCase(scheme)) {
-            mController.showLoading();
-            mHandler.removeCallbacks(mPlayingChecker);
-            mHandler.postDelayed(mPlayingChecker, 250);
+        //QTI_BEGIN: 2025-07-28 Remove support for http and rtsp streams for round UI
+        if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
+            if (!"http".equalsIgnoreCase(scheme) && !"rtsp".equalsIgnoreCase(scheme)) {
+                mController.showPlaying();
+                mController.hide();
+                mVideoView.start();
+                setProgress();
+            }
         } else {
-            mController.showPlaying();
-            mController.hide();
+            if ("http".equalsIgnoreCase(scheme) || "rtsp".equalsIgnoreCase(scheme)) {
+                mController.showLoading();
+                mHandler.removeCallbacks(mPlayingChecker);
+                mHandler.postDelayed(mPlayingChecker, 250);
+            } else {
+                mController.showPlaying();
+                mController.hide();
+            }
+            mVideoView.start();
+            setProgress();
         }
-
-        mVideoView.start();
-        setProgress();
+        //QTI_END: 2025-07-28 Remove support for http and rtsp streams for round UI
     }
 
     private void playVideo() {

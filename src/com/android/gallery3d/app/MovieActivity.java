@@ -13,6 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-07-28 Remove dupicate action bottom sheeton click of share
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-07-28 Remove the dropdown to groupby from actionbar
+ */
 
 package com.android.gallery3d.app;
 
@@ -45,6 +52,9 @@ import android.widget.ShareActionProvider;
 import com.android.gallery3d.R;
 import com.android.gallery3d.common.ApiHelper;
 import com.android.gallery3d.common.Utils;
+//QTI_BEGIN: 2025-07-28 Remove dupicate action bottom sheet on click of share
+import com.android.gallery3d.SystemFeatures;
+//QTI_END: 2025-07-28 Remove dupicate action bottom sheet on click of share
 
 /**
  * This activity plays a video from a specified URI.
@@ -133,10 +143,14 @@ public class MovieActivity extends Activity {
         if (actionBar == null) {
             return;
         }
-        setActionBarLogoFromIntent(intent);
-        actionBar.setDisplayOptions(
+        //QTI_BEGIN: 2025-07-28 keep back button only for non-round watch
+        if ( !SystemFeatures.getInstance().isWatchScreenRound() ) {
+            setActionBarLogoFromIntent(intent);
+            actionBar.setDisplayOptions(
                 ActionBar.DISPLAY_HOME_AS_UP,
                 ActionBar.DISPLAY_HOME_AS_UP);
+        }
+        //QTI_END: 2025-07-28 keep back button only for non-round watch
 
         String title = intent.getStringExtra(Intent.EXTRA_TITLE);
         if (title != null) {
@@ -179,8 +193,13 @@ public class MovieActivity extends Activity {
         MenuItem shareItem = menu.findItem(R.id.action_share);
         if (ContentResolver.SCHEME_CONTENT.equals(mUri.getScheme())) {
             shareItem.setVisible(true);
-            ((ShareActionProvider) shareItem.getActionProvider())
+            //QTI_BEGIN: 2025-07-28 Remove dupicate action bottom sheet on click of share
+            //caused by showAction is changed from ifRoom to never.
+            if ( !SystemFeatures.getInstance().isWatchScreenRound() ) {
+                ((ShareActionProvider) shareItem.getActionProvider())
                     .setShareIntent(createShareIntent());
+            }
+            //QTI_END: 2025-07-28 Remove dupicate action bottom sheet on click of share
         } else {
             shareItem.setVisible(false);
         }
@@ -205,9 +224,15 @@ public class MovieActivity extends Activity {
                 finish();
             }
             return true;
-        } else if (id == R.id.action_share) {
-            startActivity(Intent.createChooser(createShareIntent(),
+        }
+        else if (id == R.id.action_share) {
+            //QTI_BEGIN: 2025-07-28 Remove dupicate action bottom sheet on click of share
+            //caused by showAction is changed from ifRoom to never.
+            if ( !SystemFeatures.getInstance().isWatchScreenRound() ) {
+                startActivity(Intent.createChooser(createShareIntent(),
                     getString(R.string.share)));
+            }
+            //QTI_END: 2025-07-28 Remove dupicate action bottom sheet on click of share
             return true;
         }
         return false;
