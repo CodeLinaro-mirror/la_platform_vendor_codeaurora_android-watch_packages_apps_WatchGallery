@@ -44,6 +44,9 @@ import android.provider.OpenableColumns;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+//QTI_BEGIN: 2025-09-02 reset hide animation timer on user interaction
+import android.view.MotionEvent;
+//QTI_END: 2025-09-02 reset hide animation timer on user interaction
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -296,4 +299,12 @@ public class MovieActivity extends Activity {
         return mPlayer.onKeyUp(keyCode, event)
                 || super.onKeyUp(keyCode, event);
     }
+
+    //QTI_BEGIN: 2025-09-02 reset hide animation timer on user interaction
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        mPlayer.onUserInteraction(event); // register a user interaction
+        return super.dispatchTouchEvent(event);
+    }
+    //QTI_END: 2025-09-02 reset hide animation timer on user interaction
 }

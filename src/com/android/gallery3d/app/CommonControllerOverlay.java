@@ -26,6 +26,11 @@ package com.android.gallery3d.app;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Rect;
+//QTI_BEGIN: 2025-09-02 Method to seek forward and backward for video playback
+import android.os.Handler;
+import android.os.Looper;
+import android.util.TypedValue;
+//QTI_END: 2025-09-02 Method to seek forward and backward for video playback
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -49,7 +54,6 @@ import com.android.gallery3d.SystemFeatures;
  */
 public abstract class CommonControllerOverlay extends FrameLayout implements
         ControllerOverlay,
-        OnClickListener,
         TimeBar.Listener {
 
     protected enum State {
@@ -88,9 +92,21 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
         if ( !mIsWatchScreenRound ) {
             mTimeBar.setSeekable(canSeek);
         }
+    }
     //QTI_END: 2025-07-28 seeking is not available on round screen.
     //set seekable only if the screen is not round.
-    }
+
+    //QTI_BEGIN: 2025-09-02 to seek forward and backward for video playback
+    protected ImageView mSeekForwardView;
+    protected ImageView mSeekBackwardView;
+    protected final LinearLayout mCentralLayout;
+
+    private static final int SEEK_DURATION_MS = 10000;
+    private static final int SEEK_DELAY_MS = 500;
+
+    private Runnable seekRunnable;
+    private Handler seekHandler = new Handler(Looper.getMainLooper());
+    //QTI_END: 2025-09-02 to seek forward and backward for video playback
 
     public CommonControllerOverlay(Context context) {
         super(context);
@@ -106,20 +122,6 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
         mBackground.setBackgroundColor(context.getResources().getColor(R.color.darker_transparent));
         addView(mBackground, matchParent);
 
-        // Depending on the usage, the timeBar can show a single scrubber, or
-        // multiple ones for trimming.
-        createTimeBar(context);
-        //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
-        if ( mIsWatchScreenRound ) {
-            addView(mTimeBarRound, matchParent);
-            mTimeBarRound.setContentDescription(
-                context.getResources().getString(R.string.accessibility_time_bar));
-        } else {
-            addView(mTimeBar, wrapContent);
-            mTimeBar.setContentDescription(
-                context.getResources().getString(R.string.accessibility_time_bar));
-        }
-        //QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
         mLoadingView = new LinearLayout(context);
         mLoadingView.setOrientation(LinearLayout.VERTICAL);
         mLoadingView.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -131,6 +133,7 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
         mLoadingView.addView(loadingText, wrapContent);
         addView(mLoadingView, wrapContent);
 
+        //Instantiate play pause replay button
         mPlayPauseReplayView = new ImageView(context);
         mPlayPauseReplayView.setImageResource(R.drawable.ic_vidcontrol_play);
         mPlayPauseReplayView.setContentDescription(
@@ -139,18 +142,137 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
         mPlayPauseReplayView.setScaleType(ScaleType.CENTER);
         mPlayPauseReplayView.setFocusable(true);
         mPlayPauseReplayView.setClickable(true);
-        mPlayPauseReplayView.setOnClickListener(this);
-        addView(mPlayPauseReplayView, wrapContent);
+        //QTI_BEGIN: 2025-09-02 to seek forward and backward for video playback
+        mPlayPauseReplayView.setOnClickListener(v -> {
+            // Handle play/pause/replay click
+            if (mState == State.ENDED) {
+                if (mCanReplay) {
+                    mListener.onReplay();
+                }
+            } else if (mState == State.PAUSED || mState == State.PLAYING) {
+                mListener.onPlayPause();
+            }
+        });
+
+        // Create a layout to hold mBackwardView, mPlayPauseReplayView and mForwardView
+        mCentralLayout = new LinearLayout(context);
+        mCentralLayout.setLayoutParams(new LayoutParams(
+            LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        mCentralLayout.setOrientation(LinearLayout.HORIZONTAL);
+        mCentralLayout.setGravity(Gravity.CENTER);
+        mCentralLayout.setBackgroundColor(context.getResources().getColor(R.color.translucent_bg));
+
+        if (mIsWatchScreenRound) {
+            LinearLayout.LayoutParams playPauseParams = new LinearLayout.LayoutParams(
+                0, LayoutParams.WRAP_CONTENT, 2f);
+            mPlayPauseReplayView.setLayoutParams(playPauseParams);
+            createSeekButtons(context);
+            mCentralLayout.addView(mSeekBackwardView);
+            mCentralLayout.addView(mPlayPauseReplayView);
+            mCentralLayout.addView(mSeekForwardView);
+        } else {
+            mCentralLayout.addView(mPlayPauseReplayView);
+        }
+
+        addView(mCentralLayout);
+
+        // Keep the progress bar on top
+        // Depending on the usage, the timeBar can show a single scrubber, or
+        // multiple ones for trimming.
+        createTimeBar(context);
+        if ( mIsWatchScreenRound ) {
+            addView(mTimeBarRound, matchParent);
+            mTimeBarRound.setContentDescription(
+                context.getResources().getString(R.string.accessibility_time_bar));
+        } else {
+            addView(mTimeBar, wrapContent);
+            mTimeBar.setContentDescription(
+                context.getResources().getString(R.string.accessibility_time_bar));
+        }
+        //QTI_END: 2025-09-02 to seek forward and backward for video playback
 
         mErrorView = createOverlayTextView(context);
         addView(mErrorView, matchParent);
-
         RelativeLayout.LayoutParams params =
                 new RelativeLayout.LayoutParams(
                         LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
         setLayoutParams(params);
         hide();
     }
+
+    //QTI_BEGIN: 2025-09-02 to seek forward and backward for video playback
+    private void createSeekButtons(Context context) {
+        TypedValue outValue = new TypedValue();
+        context.getTheme().resolveAttribute(
+            android.R.attr.selectableItemBackgroundBorderless, outValue, true);
+        int rippleResourceId = outValue.resourceId;
+
+        mSeekBackwardView = createSeekButton(
+            context, R.drawable.seek_backward, -SEEK_DURATION_MS, rippleResourceId);
+        mSeekForwardView = createSeekButton(
+            context, R.drawable.seek_forward, SEEK_DURATION_MS, rippleResourceId);
+    }
+
+    private ImageView createSeekButton(
+        Context context, int drawableResId, final int seekDuration, int rippleResId ) {
+        ImageView seekButton = new ImageView(context);
+        seekButton.setImageResource(drawableResId);
+        seekButton.setScaleType(ScaleType.CENTER);
+        seekButton.setFocusable(true);
+        seekButton.setClickable(true);
+        seekButton.setLongClickable(true);
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+            0, LayoutParams.WRAP_CONTENT, 1f);
+        seekButton.setLayoutParams(params);
+
+        // Add ripple effect
+        seekButton.setBackgroundResource(rippleResId);
+
+        // Set listeners
+        seekButton.setOnClickListener(v -> mListener.onJumpSeek(seekDuration));
+
+        seekButton.setOnLongClickListener(v -> {
+            startSeekRunnable(seekDuration);
+            return true;
+        });
+
+        seekButton.setOnTouchListener((v, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_UP ||
+                event.getAction() == MotionEvent.ACTION_CANCEL) {
+                cancelSeekRunnable();
+            }
+            return false;
+        });
+
+        return seekButton;
+    }
+
+    private void startSeekRunnable(final int seekAmount) {
+        cancelSeekRunnable();
+        seekRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (mListener != null) {
+                    maybeStartHiding(); // reset the hide timer while long press is active
+                    mListener.onJumpSeek(seekAmount);
+                    seekHandler.postDelayed(this, SEEK_DELAY_MS );
+                }
+            }
+        };
+        seekHandler.post(seekRunnable);
+    }
+
+    private void cancelSeekRunnable() {
+        if (seekRunnable != null) {
+            seekHandler.removeCallbacks(seekRunnable);
+            seekRunnable = null;
+        }
+    }
+
+    // method to rest hide animation timer
+    abstract protected void maybeStartHiding();
+    //QTI_END: 2025-09-02 to seek forward and backward for video playback
 
     abstract protected void createTimeBar(Context context);
 
@@ -180,19 +302,25 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
     @Override
     public void showPlaying() {
         mState = State.PLAYING;
-        showMainView(mPlayPauseReplayView);
+        //QTI_BEGIN: 2025-09-02 to seek forward and backward for video playback
+        showMainView(mCentralLayout);
+        //QTI_END: 2025-09-02 to seek forward and backward for video playback
     }
 
     @Override
     public void showPaused() {
         mState = State.PAUSED;
-        showMainView(mPlayPauseReplayView);
+        //QTI_BEGIN: 2025-09-02 to seek forward and backward for video playback
+        showMainView(mCentralLayout);
+        //QTI_END: 2025-09-02 to seek forward and backward for video playback
     }
 
     @Override
     public void showEnded() {
         mState = State.ENDED;
-        if (mCanReplay) showMainView(mPlayPauseReplayView);
+        //QTI_BEGIN: 2025-09-02 to seek forward and backward for video playback
+        showMainView(mCentralLayout);
+        //QTI_END: 2025-09-02 to seek forward and backward for video playback
     }
 
     @Override
@@ -231,7 +359,9 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
         mLoadingView.setVisibility(View.INVISIBLE);
         mBackground.setVisibility(View.INVISIBLE);
         //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
-        if ( mIsWatchScreenRound ) {
+        if (mIsWatchScreenRound) {
+            mSeekForwardView.setVisibility(View.INVISIBLE);
+            mSeekBackwardView.setVisibility(View.INVISIBLE);
             mTimeBarRound.setVisibility(View.INVISIBLE);
         } else {
             mTimeBar.setVisibility(View.INVISIBLE);
@@ -246,8 +376,10 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
         mMainView = view;
         mErrorView.setVisibility(mMainView == mErrorView ? View.VISIBLE : View.INVISIBLE);
         mLoadingView.setVisibility(mMainView == mLoadingView ? View.VISIBLE : View.INVISIBLE);
-        mPlayPauseReplayView.setVisibility(
-                mMainView == mPlayPauseReplayView ? View.VISIBLE : View.INVISIBLE);
+        //QTI_BEGIN: 2025-09-02 to seek forward and backward for video playback
+        mCentralLayout.setVisibility(
+                    mMainView == mCentralLayout ? View.VISIBLE : View.INVISIBLE);
+        //QTI_END: 2025-09-02 to seek forward and backward for video playback
         show();
     }
 
@@ -256,21 +388,6 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
         updateViews();
         setVisibility(View.VISIBLE);
         setFocusable(false);
-    }
-
-    @Override
-    public void onClick(View view) {
-        if (mListener != null) {
-            if (view == mPlayPauseReplayView) {
-                if (mState == State.ENDED) {
-                    if (mCanReplay) {
-                        mListener.onReplay();
-                    }
-                } else if (mState == State.PAUSED || mState == State.PLAYING) {
-                    mListener.onPlayPause();
-                }
-            }
-        }
     }
 
     @Override
@@ -310,7 +427,7 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
     @Override
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         Rect insets = mWindowInsets;
-        int pl = insets.left; // the left paddings
+        int pl = insets.left;
         int pr = insets.right;
         int pt = insets.top;
         int pb = insets.bottom;
@@ -332,10 +449,9 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
             mBackground.layout(0, y - mTimeBar.getBarHeight(), w, y);
             mTimeBar.layout(pl, y - mTimeBar.getPreferredHeight(), w - pr, y);
         }
+        // Put the central linear layout in the center of the screen
+        layoutCenteredView(mCentralLayout, 0, 0, w, h);
         //QTI_END: 2025-07-28 background and padding are not needed in round time bar
-
-        // Put the play/pause/next/ previous button in the center of the screen
-        layoutCenteredView(mPlayPauseReplayView, 0, 0, w, h);
 
         if (mMainView != null) {
             layoutCenteredView(mMainView, 0, 0, w, h);
@@ -361,6 +477,8 @@ public abstract class CommonControllerOverlay extends FrameLayout implements
         //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
         if ( mIsWatchScreenRound ) {
             mTimeBarRound.setVisibility(View.VISIBLE);
+            mSeekForwardView.setVisibility(View.VISIBLE);
+            mSeekBackwardView.setVisibility(View.VISIBLE);
         } else {
             mTimeBar.setVisibility(View.VISIBLE);
         }

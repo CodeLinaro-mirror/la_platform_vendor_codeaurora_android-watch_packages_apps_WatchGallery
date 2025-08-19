@@ -86,6 +86,9 @@ public class MoviePlayer implements
     private static final long RESUMEABLE_TIMEOUT = 3 * 60 * 1000; // 3 mins
 
     private Context mContext;
+    //QTI_BEGIN: 2025-09-02 to seek to accurate position
+    private MediaPlayer mVideoViewMediaPlayer;
+    //QTI_END: 2025-09-02 to seek to accurate position
     private final VideoView mVideoView;
     private final View mRootView;
     private final Bookmarker mBookmarker;
@@ -166,6 +169,7 @@ public class MoviePlayer implements
             public void onPrepared(MediaPlayer player) {
                 //QTI_BEGIN: 2025-07-28 make video player seekbar
                 //non-interactive for round watch
+                mVideoViewMediaPlayer = player;
                 if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
                     mController.setSeekable(false);
                 } else {
@@ -190,6 +194,9 @@ public class MoviePlayer implements
             @Override
             public void run() {
                 mVideoView.setVisibility(View.VISIBLE);
+                //QTI_BEGIN: 2025-09-02 show the movie controls as the video starts
+                mController.show();
+                //QTI_END: 2025-09-02 show the movie controls as the video starts
             }
         }, BLACK_TIMEOUT);
 
@@ -392,6 +399,32 @@ public class MoviePlayer implements
 
     public void onCompletion() {
     }
+
+    //QTI_BEGIN: 2025-09-02 to seek forward and backward for video playback
+    @Override
+    public void onJumpSeek(int duration) {
+        int currentPosition = mVideoView.getCurrentPosition();
+        int newPosition = currentPosition + duration;
+        int videoDuration = mVideoView.getDuration();
+        if (newPosition <= 0) {
+            mVideoViewMediaPlayer.seekTo(0, MediaPlayer.SEEK_CLOSEST);
+        } else if (newPosition >= videoDuration) {
+            mVideoViewMediaPlayer.seekTo(videoDuration, MediaPlayer.SEEK_CLOSEST);
+        } else {
+            mVideoViewMediaPlayer.seekTo(newPosition, MediaPlayer.SEEK_CLOSEST);
+        }
+        // Check if the seek operation was successful
+        if (mVideoView.getCurrentPosition() != newPosition) {
+            Log.w(TAG, "Seek operation failed");
+        } else {
+            setProgress();
+        }
+    }
+
+    public void onUserInteraction(MotionEvent event) {
+        mController.maybeStartHiding(); // reset timer
+    }
+    //QTI_END: 2025-09-02 to seek forward and backward for video playback
 
     // Below are notifications from ControllerOverlay
     @Override

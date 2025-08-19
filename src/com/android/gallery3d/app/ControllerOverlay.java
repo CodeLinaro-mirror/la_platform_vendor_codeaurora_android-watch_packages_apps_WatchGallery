@@ -13,6 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * QTI_BEGIN: 2025-09-02 to seek forward and backward for video playback
+ *
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
+ * QTI_END: 2025-09-02 to seek forward and backward for video playback
+ */
 
 package com.android.gallery3d.app;
 
@@ -28,6 +37,9 @@ public interface ControllerOverlay {
     void onShown();
     void onHidden();
     void onReplay();
+    //QTI_BEGIN: 2025-09-02 Method to fast forward and backward for video playback
+    void onJumpSeek(int duration);
+    //QTI_END: 2025-09-02 Method to fast forward and backward for video playback
   }
 
   void setListener(Listener listener);

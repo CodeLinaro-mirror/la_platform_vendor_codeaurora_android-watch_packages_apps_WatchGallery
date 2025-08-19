@@ -107,4 +107,6 @@
     <color name="shadow">#80000000</color>
     <color name="thumbnailGray">#bcbcbc</color>
 
+    <color name="translucent_bg">#1f000000</color>
+
 </resources>

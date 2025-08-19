@@ -105,23 +105,21 @@ public class MovieControllerOverlay extends CommonControllerOverlay implements
         maybeStartHiding();
     }
 
-    private void maybeStartHiding() {
+    //QTI_BEGIN: 2025-09-02 override CommonControllerOverlays's maybeStartHiding() method
+    @Override
+    public void maybeStartHiding() {
         cancelHiding();
         if (mState == State.PLAYING) {
-            handler.postDelayed(startHidingRunnable, 2500);
+            // increase the timer from 2.5 sec to 3 sec
+            handler.postDelayed(startHidingRunnable, 3000);
         }
     }
+    //QTI_BEGIN: 2025-09-02 override CommonControllerOverlays's maybeStartHiding() method
 
     private void startHiding() {
-        startHideAnimation(mBackground);
         //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
-        if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
-            startHideAnimation(mTimeBarRound);
-        } else {
-            startHideAnimation(mTimeBar);
-        }
+        startHideAnimation(this);
         //QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
-        startHideAnimation(mPlayPauseReplayView);
     }
 
     private void startHideAnimation(View view) {
@@ -132,15 +130,9 @@ public class MovieControllerOverlay extends CommonControllerOverlay implements
 
     private void cancelHiding() {
         handler.removeCallbacks(startHidingRunnable);
-        mBackground.setAnimation(null);
         //QTI_BEGIN: 2025-07-28 Replace linear video seekbar by circular one in round UI
-        if ( SystemFeatures.getInstance().isWatchScreenRound() ) {
-            mTimeBarRound.setAnimation(null);
-        } else {
-            mTimeBar.setAnimation(null);
-        }
+        this.setAnimation(null);
         //QTI_END: 2025-07-28 Replace linear video seekbar by circular one in round UI
-        mPlayPauseReplayView.setAnimation(null);
     }
 
     @Override

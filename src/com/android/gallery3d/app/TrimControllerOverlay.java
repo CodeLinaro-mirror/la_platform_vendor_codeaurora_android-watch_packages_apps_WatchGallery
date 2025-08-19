@@ -108,4 +108,10 @@ public class TrimControllerOverlay extends CommonControllerOverlay  {
         }
         return true;
     }
+
+    //QTI_BEGIN: 2025-09-02 to seek forward and backward for video playback
+    @Override
+    protected void maybeStartHiding() {
+    }
+    //QTI_END: 2025-09-02 to seek forward and backward for video playback
 }
