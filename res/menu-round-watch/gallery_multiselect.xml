@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- QTI_BEGIN: 2025-07-28 keep menu items inside overflow menu-->
 <!--
-​​​​     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-​​​​     SPDX-License-Identifier: BSD-3-Clause-Clear
+     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     SPDX-License-Identifier: BSD-3-Clause-Clear
 -->
 <!-- QTI_END: 2025-07-28 keep menu items inside overflow menu-->
 <menu xmlns:android="http://schemas.android.com/apk/res/android" >

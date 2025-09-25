@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingBottom="@dimen/details_padding">
+    <!-- details alert dialog close button -->
+     <Button
+          android:id="@+id/closeBtn"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_alignParentBottom="true"
+          android:layout_centerHorizontal="true"
+          android:text="@string/close"/>
+     <!-- details alert dialog listview -->
+     <ListView
+          android:id="@+id/listDetails"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_above="@id/closeBtn"
+          android:layout_alignParentTop="true"
+          android:layout_marginBottom="@dimen/details_margin"
+          android:paddingHorizontal="@dimen/details_padding"
+          android:dividerHeight="@dimen/details_divider_height"/>
+</RelativeLayout>

@@ -34,9 +34,9 @@
 -->
 <!-- QTI_BEGIN: 2025-07-28 Modify existing dimens and add a set of dimens -->
 <!--
-​​​​     ​Changes from Qualcomm Technologies, Inc. are provided under the following license:
-​​​​     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-​​​​     SPDX-License-Identifier: BSD-3-Clause-Clear
+     Changes from Qualcomm Technologies, Inc. are provided under the following license:
+     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     SPDX-License-Identifier: BSD-3-Clause-Clear
 -->
 <!-- QTI_END: 2025-07-28 Modify existing dimens and add a set of dimens -->
 <resources>
@@ -53,5 +53,8 @@
     <dimen name="timebar_round_textMarginX">10dp</dimen>
     <dimen name="timebar_round_textMarginY">10dp</dimen>
     <dimen name="timebar_round_textSize">20sp</dimen>
+    <dimen name="details_divider_height">4dp</dimen>
+    <dimen name="details_margin">8dp</dimen>
+    <dimen name="details_padding">32dp</dimen>
 <!-- QTI_END: 2025-07-28 Modify existing dimens and add a set of dimens -->
 </resources>

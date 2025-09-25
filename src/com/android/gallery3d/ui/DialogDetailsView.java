@@ -12,6 +12,12 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * QTI_BEGIN: 2025-10-8 details screen alert dialog layout adjustment
+ * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ * QTI_END: 2025-10-8 details screen alert dialog layout adjustment
  */
 
 package com.android.gallery3d.ui;
@@ -26,13 +32,16 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.Button;
 import android.widget.ListView;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.android.gallery3d.R;
 import com.android.gallery3d.app.AbstractGalleryActivity;
 import com.android.gallery3d.common.Utils;
 import com.android.gallery3d.data.MediaDetails;
+import com.android.gallery3d.SystemFeatures;
 import com.android.gallery3d.ui.DetailsAddressResolver.AddressResolvingListener;
 import com.android.gallery3d.ui.DetailsHelper.CloseListener;
 import com.android.gallery3d.ui.DetailsHelper.DetailsSource;
@@ -85,24 +94,46 @@ public class DialogDetailsView implements DetailsViewContainer {
         }
     }
 
+    //QTI_BEGIN: 2025-10-8 details screen alert dialog layout adjustment
+    //alert dialog does not show default alert dialog close button,
+    //hence added a custom close button to the dialog
     private void setDetails(MediaDetails details) {
         mAdapter = new DetailsAdapter(details);
+        boolean isScreenRound = SystemFeatures.getInstance().isWatchScreenRound();
+        LayoutInflater inflater = LayoutInflater.from(mActivity.getAndroidContext());
+
         String title = String.format(
-                mActivity.getAndroidContext().getString(R.string.details_title),
-                mIndex + 1, mSource.size());
-        ListView detailsList = (ListView) LayoutInflater.from(mActivity.getAndroidContext()).inflate(
-                R.layout.details_list, null, false);
+            mActivity.getAndroidContext().getString(R.string.details_title),
+            mIndex + 1, mSource.size());
+
+        ListView detailsList = null;
+        RelativeLayout detailsLayout = null;
+
+        if (isScreenRound) {
+            detailsLayout = (RelativeLayout) inflater.inflate(R.layout.details_list, null, false);
+            if (detailsLayout != null) {
+                detailsList = detailsLayout.findViewById(R.id.listDetails);
+            }
+        } else {
+            detailsList = (ListView) inflater.inflate(R.layout.details_list, null, false);
+        }
+
+        if ((isScreenRound && (detailsLayout == null)) || (detailsList == null)) return;
+
         detailsList.setAdapter(mAdapter);
+
         mDialog = new AlertDialog.Builder(mActivity)
-            .setView(detailsList)
+            .setView(isScreenRound ? detailsLayout : detailsList)
             .setTitle(title)
-            .setPositiveButton(R.string.close, new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int whichButton) {
-                    mDialog.dismiss();
-                }
-            })
+            .setPositiveButton(R.string.close, (dialog, whichButton) -> mDialog.dismiss())
             .create();
+
+        if (isScreenRound && detailsLayout != null) {
+            Button closeBtn = detailsLayout.findViewById(R.id.closeBtn);
+            if (closeBtn != null) {
+                closeBtn.setOnClickListener(v -> mDialog.dismiss());
+            }
+        }
 
         mDialog.setOnDismissListener(new OnDismissListener() {
             @Override
@@ -113,7 +144,7 @@ public class DialogDetailsView implements DetailsViewContainer {
             }
         });
     }
-
+    //QTI_END: 2025-10-8 details screen alert dialog layout adjustment
 
     private class DetailsAdapter extends BaseAdapter
         implements AddressResolvingListener, ResolutionResolvingListener {

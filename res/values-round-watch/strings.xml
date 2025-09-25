@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-​​​​     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-​​​​     SPDX-License-Identifier: BSD-3-Clause-Clear
+     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     SPDX-License-Identifier: BSD-3-Clause-Clear
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="duration_unit">s</string>
@@ -10,4 +10,5 @@
     <!-- Do not translate. Duration format for duration >= 1 hour -->
     <string name="durationformatlong" translatable="false"><xliff:g id="format">%1$d:%3$02d:%5$02d</xliff:g></string>
     <string name="blank">""</string>
+    <string name="close">"Close"</string>
 </resources>
