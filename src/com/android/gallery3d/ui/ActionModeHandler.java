@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.gallery3d.ui;
@@ -421,8 +425,12 @@ public class ActionModeHandler implements Callback, PopupList.OnPopupItemClickLi
 
                 // Pass2: Deal with expanded media object list for sharing operation.
                 final Intent share_panorama_intent = canSharePanoramas ?
-                        computePanoramaSharingIntent(jc, MAX_SELECTED_ITEMS_FOR_PANORAMA_SHARE_INTENT)
+                     computePanoramaSharingIntent(jc, MAX_SELECTED_ITEMS_FOR_PANORAMA_SHARE_INTENT)
                         : new Intent();
+
+                // if selected items count including files in selected folders is
+                // 0 or more that limit or none of the selected items are sharable,
+                // computeSharingIntent returns Intent with no action.
                 final Intent share_intent = canShare ?
                         computeSharingIntent(jc, MAX_SELECTED_ITEMS_FOR_SHARE_INTENT)
                         : new Intent();
@@ -458,6 +466,9 @@ public class ActionModeHandler implements Callback, PopupList.OnPopupItemClickLi
                         }
                         if (mShareMenuItem != null) {
                             mShareMenuItem.setEnabled(canShare);
+                            //QTI_BEGIN: 2025-10-23 show/hide share button depending on selection
+                            mShareMenuItem.setVisible(share_intent.getAction() != null);
+                            //QTI_END: 2025-10-23 show/hide share button depending on selection
                             mShareActionProvider.setShareIntent(share_intent);
                         }
                     }

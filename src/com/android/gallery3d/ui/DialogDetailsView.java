@@ -14,7 +14,7 @@
  * limitations under the License.
  *
  * QTI_BEGIN: 2025-10-8 details screen alert dialog layout adjustment
- * ​​​​​Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  * SPDX-License-Identifier: BSD-3-Clause-Clear
  * QTI_END: 2025-10-8 details screen alert dialog layout adjustment
