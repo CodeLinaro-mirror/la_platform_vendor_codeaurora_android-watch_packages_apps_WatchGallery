@@ -32,6 +32,10 @@
      OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
      SOFTWARE.
 -->
+<!-- Changes from Qualcomm Technologies, Inc. are provided under the following license:
+     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_name">Gallery</string>
     <!-- Title for picture frame gadget to show in list of all available gadgets -->
@@ -1155,4 +1159,5 @@ CHAR LIMIT = NONE] -->
     <string name="c2pa_invalid_hash">Content credentials cannot be displayed because this file has been edited without signing.</string>
     <string name="c2pa_invalid_signature">Content credentials cannot be displayed because this file has been signed by an unknown source.</string>
     <string name="c2pa_option_title">C2PA</string>
+    <string name="deleting">Deleting</string>
 </resources>

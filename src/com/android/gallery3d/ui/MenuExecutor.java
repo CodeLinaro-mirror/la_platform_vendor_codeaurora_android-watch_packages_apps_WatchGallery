@@ -269,7 +269,9 @@ public class MenuExecutor {
                 return;
             }
             case R.id.action_delete:
-                title = R.string.delete;
+                //QTI_BEGIN: 2025-11-18: Change progress dialog title from delete to deleting
+                title = R.string.deleting;
+                //QTI_END: 2025-11-18: Change progress dialog title from delete to deleting
                 break;
             case R.id.action_rotate_cw:
                 title = R.string.rotate_right;
