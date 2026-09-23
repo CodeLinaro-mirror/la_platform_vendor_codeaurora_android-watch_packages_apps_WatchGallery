@@ -44,6 +44,8 @@
     <style name="Theme.GalleryBase" parent="android:Theme.DeviceDefault">
         <item name="listPreferredItemHeightSmall">@dimen/list_preferred_item_height_small</item>
         <item name="switchStyle">@android:style/Widget.CompoundButton</item>
+        <!-- Gallery uses horizontal swipes to navigate album columns. -->
+        <item name="android:windowSwipeToDismiss">false</item>
     </style>
     <style name="Theme.Gallery.Dialog" parent="android:Theme.DeviceDefault.Dialog"/>
     <style name="Holo.ActionBar" parent="android:Widget.DeviceDefault.ActionBar">
